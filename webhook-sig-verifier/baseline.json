@@ -1,6 +1,6 @@
 {
  "id": "webhook-sig-verifier",
- "last_full": "2026-11-27",
+ "last_full": "2026-12-06",
  "sha": "7cec49fb57036147221e52746e6d398a26529b25",
  "survivors": [
   "webhook_sig_verifier.x__main__mutmut_101",
