@@ -2,6 +2,15 @@
 
 All notable changes. Versions are git tags; each tag has a Forgejo release with checksums.
 
+## 1.4.0 - 2026-12-29
+
+- Command-line standard of the Errant Solutions tools (docs/CLI-CONTRACT.md): `--help` is at most 80 columns, has `Target`, `Checks` and `Output` blocks, 3 examples and one exit-code table; `--scheme` is listed in its help text instead of making the usage line 200 columns wide.
+- `--help` says that there is no `--fail-on` (the result is valid or invalid, not a severity); giving `--fail-on` is a usage error. There is no `--timeout`: the tool never uses the network.
+- Every error is one line, `webhook-sig-verifier: error: <what> (<what to do>)`; a typo in an option or in a scheme says `did you mean ...?`; options are no longer abbreviated (`--tol` is an error). An unexpected error is one such line with exit 3.
+- No arguments (or a missing required argument) prints the help on stderr and exits 2.
+- The download file name is `webhook-sig-verifier.py` (the old `webhook_sig_verifier.py` name redirects).
+- Exit codes and the `--json` output are unchanged (`version` is 1.4.0).
+
 ## Unreleased
 
 - CI now runs on Python 3.7 (the README's and pyproject's minimum; it ran 3.8 while the README said 3.7).

@@ -49,7 +49,7 @@ class TestExitCodes(unittest.TestCase):
             rc, out, err = cli(*a)
             self.assertEqual(rc, 2, a)
             self.assertEqual(out, "", a)
-            self.assertIn("usage:", err)
+            self.assertTrue("webhook-sig-verifier: error: " in err or err.startswith("usage:"), err)
 
     def test_missing_payload_file_is_2(self):
         missing = os.path.join(tempfile.gettempdir(), "no-such-webhook-payload.bin")
@@ -62,7 +62,7 @@ class TestExitCodes(unittest.TestCase):
         buf = io.StringIO()
         with mock.patch.object(tool, "_main", side_effect=RuntimeError("boom")), redirect_stderr(buf):
             self.assertEqual(tool.main(list(args(GOOD))), 3)
-        self.assertIn("RuntimeError: boom", buf.getvalue())
+        self.assertIn("unexpected RuntimeError: boom", buf.getvalue())
 
 
 class TestJson(unittest.TestCase):
@@ -87,7 +87,7 @@ class TestJson(unittest.TestCase):
     def test_usage_error_leaves_stdout_empty(self):
         rc, out, err = cli("--json")
         self.assertEqual((rc, out), (2, ""))
-        self.assertIn("usage:", err)
+        self.assertTrue("webhook-sig-verifier: error: " in err or err.startswith("usage:"), err)
 
     def test_schema_rejects_a_document_without_the_contract_keys(self):
         self.assertNotEqual(cs.validate({"valid": True}, SCHEMA), [])

@@ -35,7 +35,7 @@ scoop install errant-tools/webhook-sig-verifier                 # after: scoop b
 ```
 
 Or download the single file (stdlib-only Python 3.7+) and run it directly:
-`curl -fsSLO https://errant.solutions/downloads/webhook_sig_verifier.py && python3 webhook_sig_verifier.py --help`.
+`curl -fsSLO https://errant.solutions/downloads/webhook-sig-verifier.py && python3 webhook-sig-verifier.py --help`.
 Every [release](https://git.canutethegreat.com/CanuteTheGreat/webhook-sig-verifier/releases) has a changelog, the wheel, the sdist and a `SHA256SUMS` file.
 The checksums are signed (`SHA256SUMS.asc`). Verify: `gpg --verify SHA256SUMS.asc SHA256SUMS` (key: https://errant.solutions/signing-key.asc, fingerprint `5439 3549 39B9 C055 2A68  E9BB E323 A6A3 AC0A 6506`, also in `keys/release-signing.asc`).
 Not on PyPI yet, so plain `pipx install webhook-sig-verifier` doesn't work until it's published there.
@@ -52,23 +52,22 @@ webhook-sig-verifier --scheme stripe --secret "whsec_..." \
 webhook-sig-verifier --scheme slack --secret "signingsecret" \
     --payload-file payload.json --signature "v0=abcdef..." --timestamp 1699999999
 
-webhook-sig-verifier --scheme standard-webhooks --secret "whsec_..." \
-    --webhook-id msg_2Lj... --timestamp 1699999999 \
-    --payload-file payload.json --signature "v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4="
-
 webhook-sig-verifier --scheme twilio --secret "<auth token>" \
     --url "https://example.com/sms" --payload "From=%2B15551234567&Body=hi" --signature "<X-Twilio-Signature>"
-
-webhook-sig-verifier --scheme generic-sha256 --encoding base64 --json \
-    --secret "mysecret" --payload-file payload.json --signature "q1MK..."
 ```
 
 Exit codes (the shared Errant Solutions CLI contract, see [docs/CLI-CONTRACT.md](docs/CLI-CONTRACT.md)): `0` = valid, `1` = invalid (mismatched), `2` = usage error (e.g. Slack
 without `--timestamp`, Square/Twilio without `--url`, both `--payload` and
-`--payload-file`, unreadable file), `3` = unexpected runtime error. `--json` prints `{"schema_version", "tool", "version",
+`--payload-file`, unreadable file, no arguments at all), `3` = unexpected runtime error. `--json` prints `{"schema_version", "tool", "version",
 "exit_code", "valid", "scheme", "notes", "warnings", "payload_bytes"}`; `schema_version` is currently 1 and its JSON Schema is
 [schema/webhook-sig-verifier.schema.json](schema/webhook-sig-verifier.schema.json). `--quiet` (`-q`) prints nothing on stdout,
-so the exit code is the whole answer; errors always go to stderr. Python 3.7+.
+so the exit code is the whole answer; errors always go to stderr as `webhook-sig-verifier: error: <what> (<what to do>)`. Python 3.7+.
+
+There is no `fail-on` option and no timeout option: the result is valid or invalid, not a severity, and the tool
+never opens a network connection. A stale timestamp is only a warning (exit 0 for a valid signature).
+Giving a `fail-on` flag is a usage error (exit 2), and `--help` says so. Option names are never abbreviated, and a
+typo in an option name or a scheme is answered with `did you mean ...?`. Running it with no
+arguments prints the help on stderr and exits 2.
 
 Read the payload from a file with `--payload-file exact-body.json` to
 guarantee byte-for-byte fidelity (whitespace/encoding differences are the

@@ -153,6 +153,16 @@
    ]
   },
   {
+   "id": "no-fail-on",
+   "text": "There is no `fail-on` option and no timeout option",
+   "tests": [
+    "tests/test_golden.py::Main::test_there_is_no_fail_on_and_help_says_so",
+    "tests/test_golden.py::Main::test_no_arguments_prints_help_on_stderr_and_exits_2",
+    "tests/test_golden.py::Main::test_typo_in_a_flag_and_in_a_scheme_get_a_suggestion",
+    "tests/test_golden.py::Main::test_no_abbreviations"
+   ]
+  },
+  {
    "id": "json-schema",
    "text": "`schema_version` is currently 1",
    "tests": [
@@ -224,7 +234,7 @@
   },
   {
    "id": "install-download",
-   "text": "https://errant.solutions/downloads/webhook_sig_verifier.py",
+   "text": "https://errant.solutions/downloads/webhook-sig-verifier.py",
    "tests": [
     "ci/install-channels.sh#https://errant.solutions/downloads/$FILE"
    ]

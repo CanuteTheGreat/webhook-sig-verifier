@@ -505,7 +505,7 @@ class Main(unittest.TestCase):
             (self.args("standard-webhooks", "v1,a", "--webhook-id", "w"), "--scheme standard-webhooks requires --webhook-id and --timestamp"),
             (self.args("square", "a"), "--scheme square requires --url (the URL the provider signed)"),
             (self.args("twilio", "a"), "--scheme twilio requires --url (the URL the provider signed)"),
-            (self.args("github", "a", "--payload-file", "/dev/null"), "use either --payload or --payload-file, not both"),
+            (self.args("github", "a", "--payload-file", "/dev/null"), "--payload and --payload-file cannot be combined"),
             (self.args("github", "a", "--payload-file", "/nonexistent/zz", payload="")[:6] + ["--payload-file", "/nonexistent/zz"],
              "can't read --payload-file: [Errno 2] No such file or directory: '/nonexistent/zz'"),
         ]
@@ -513,24 +513,59 @@ class Main(unittest.TestCase):
             rc, out, err = cli(argv)
             self.assertEqual(rc, 2, argv)
             self.assertEqual(out, "")
-            self.assertTrue(err.startswith("usage: webhook-sig-verifier"), err)
-            self.assertIn("webhook-sig-verifier: error: " + msg + "\n", err)
+            self.assertTrue(err.startswith("webhook-sig-verifier: error: " + msg + " ("), err)
+            self.assertEqual(err.count("\n"), 1, err)
 
     def test_required_args_and_bad_choices(self):
-        rc, _, err = cli([])
+        rc, _, err = cli(["--scheme", "github"])
         self.assertEqual(rc, 2)
-        self.assertIn("the following arguments are required: --scheme, --secret, --signature", err)
+        self.assertTrue(err.startswith("usage: webhook-sig-verifier"), err)
+        self.assertIn("webhook-sig-verifier: error: missing required argument: --secret, --signature", err)
         rc, _, err = cli(["--scheme", "nope", "--secret", "a", "--signature", "b"])
         self.assertEqual(rc, 2)
-        self.assertIn("invalid choice: 'nope'", err)
+        self.assertIn("invalid value 'nope' for --scheme", err)
         for s in T.SCHEMES:
             self.assertIn(s, err)
         rc, _, err = cli(["--scheme", "github", "--secret", "a", "--signature", "b", "--encoding", "zz"])
         self.assertEqual(rc, 2)
-        self.assertIn("invalid choice: 'zz' (choose from", err)
+        self.assertIn("invalid value 'zz' for --encoding (choose from hex, base64)", err)
         rc, _, err = cli(["--scheme", "github", "--secret", "a", "--signature", "b", "--tolerance", "x"])
         self.assertEqual(rc, 2)
-        self.assertIn("argument --tolerance: invalid int value: 'x'", err)
+        self.assertIn("invalid value 'x' for --tolerance (expected a whole number)", err)
+
+    def test_no_arguments_prints_help_on_stderr_and_exits_2(self):
+        rc, out, err = cli([])
+        self.assertEqual((rc, out), (2, ""))
+        self.assertTrue(err.startswith("usage: webhook-sig-verifier"), err)
+        self.assertIn("Exit codes:", err)
+
+    def test_typo_in_a_flag_and_in_a_scheme_get_a_suggestion(self):
+        rc, out, err = cli(["--scheme", "github", "--secret", "a", "--signatur", "b"])
+        self.assertEqual((rc, out), (2, ""))
+        self.assertIn("unknown option --signatur (did you mean --signature?", err)
+        rc, out, err = cli(["--scheme", "githb", "--secret", "a", "--signature", "b"])
+        self.assertEqual((rc, out), (2, ""))
+        self.assertIn("did you mean 'github'?", err)
+
+    def test_no_abbreviations(self):
+        rc, out, err = cli(self.args("github", "a", "--tol", "5"))
+        self.assertEqual((rc, out), (2, ""))
+        self.assertIn("error: unknown option --tol", err)
+
+    def test_there_is_no_fail_on_and_help_says_so(self):
+        rc, out, err = cli(self.args("github", "a", "--fail-on", "high"))
+        self.assertEqual((rc, out), (2, ""))
+        self.assertIn("unknown option --fail-on", err)
+        rc, out, _ = cli(["--help"])
+        self.assertIn("This tool has no --fail-on", out)
+        self.assertNotIn("--timeout", out)  # no network: no --timeout either
+
+    def test_selftest_crash_is_exit_3_with_one_line(self):
+        with mock.patch.dict(os.environ, {"ERRANT_SELFTEST_CRASH": "1"}):
+            rc, out, err = cli(self.args("github", "a"))
+        self.assertEqual((rc, out), (3, ""))
+        self.assertTrue(err.startswith("webhook-sig-verifier: error: unexpected RuntimeError: "), err)
+        self.assertEqual(err.count("\n"), 1)
 
     def test_payload_sources(self):
         e = hx(SECRET.encode(), "é".encode("utf-8"))
@@ -588,7 +623,9 @@ class Main(unittest.TestCase):
     def test_runtime_error_is_exit_3(self):
         with mock.patch.object(T, "read_payload", side_effect=RuntimeError("boom")):
             rc, out, err = cli(self.args("github", "a"))
-        self.assertEqual((rc, out, err), (3, "", "webhook-sig-verifier: error: RuntimeError: boom\n"))
+        self.assertEqual((rc, out), (3, ""))
+        self.assertTrue(err.startswith("webhook-sig-verifier: error: unexpected RuntimeError: boom ("), err)
+        self.assertNotIn("Traceback", err)
 
     def test_main_passes_argv_through(self):
         self.assertEqual(cli(self.args("github", "sha256=0"))[0], 1)
@@ -603,29 +640,36 @@ class Main(unittest.TestCase):
         self.assertEqual((rc, out), (0, "webhook-sig-verifier %s\n" % T.__version__))
 
     def test_help_text(self):
-        with mock.patch.dict(os.environ, {"COLUMNS": "100"}):
-            rc, out, _ = cli(["--help"])
-        self.assertEqual(rc, 0)
+        for cols in ("100", "200"):
+            with mock.patch.dict(os.environ, {"COLUMNS": cols, "NO_COLOR": "1"}):
+                rc, out, _ = cli(["--help"])
+            self.assertEqual(rc, 0)
+            self.assertLessEqual(max(len(ln) for ln in out.splitlines()), 80, out)
+        self.assertTrue(out.startswith("usage: webhook-sig-verifier"))
+        self.assertLess(len(out.split("\n\n")[0]), 400)  # the usage line does not list the schemes
         h = re.sub(r"\s+", " ", out)
-        self.assertTrue(h.startswith("usage: webhook-sig-verifier [-h] [--version] --scheme"))
-        self.assertIn(re.sub(r"\s+", " ", T.__doc__.strip()), h)       # the module doc is the description
+        self.assertIn("Verify a webhook signature locally, with no network access.", h)
+        for group in ("Target:", "Checks:", "Output:", "Examples:", "Failing:", "Exit codes:"):
+            self.assertIn("\n" + group + "\n", out)
+        self.assertEqual(out.count("\n  $ "), 3)  # 2 to 4 examples
         for frag in (
-            "Which provider's signature scheme to check",
-            "The webhook signing secret (standard-webhooks: whsec_... or an Ed25519 whpk_... public key)",
-            "The received signature header value",
-            "Raw payload as a string (use --payload-file for exact bytes)",
-            "Path to a file containing the exact raw request body",
+            "the provider's signature scheme (one of: github, stripe, slack, zoom, shopify, square, twilio, "
+            "standard-webhooks, generic-sha256, generic-sha1, generic-sha512)",
+            "the webhook signing secret (standard-webhooks: whsec_... or an Ed25519 whpk_... public key)",
+            "the received signature header value",
+            "raw payload as a string (use --payload-file for exact bytes)",
+            "file with the exact raw request body",
             "slack/zoom/standard-webhooks: the request timestamp header",
             "standard-webhooks: the webhook-id header",
             "square/twilio: the exact notification URL that was signed",
             "generic-*: how the signature is encoded (default hex)",
-            "Replay tolerance in seconds (default 300, the providers' default)",
-            "machine-readable JSON result",
+            "replay tolerance for the timestamp warning (default 300, the providers' default)",
+            "print one JSON document instead of text",
             "print nothing on stdout; the exit code (and errors on stderr) are the result",
         ):
             self.assertIn(frag, h)
-        for opt in ("--scheme", "--secret", "--signature", "--payload", "--payload-file", "--timestamp", "--webhook-id",
-                    "--url", "--encoding", "--tolerance", "--json", "-q, --quiet"):
+        for opt in ("--scheme SCHEME", "--secret", "--signature", "--payload", "--payload-file", "--timestamp",
+                    "--webhook-id", "--url", "--encoding", "--tolerance SECONDS", "--json", "-q, --quiet"):
             self.assertIn(opt, h)
         self.assertIn("{hex,base64}", h)
         self.assertEqual(T.SCHEMES.count("zoom"), 1)
