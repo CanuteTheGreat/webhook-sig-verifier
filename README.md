@@ -28,8 +28,9 @@ computation, so it's safe to run against real production secrets on an air-gappe
 ## Install
 
 ```sh
-pipx install git+https://git.canutethegreat.com/CanuteTheGreat/webhook-sig-verifier.git        # latest release branch; puts `webhook-sig-verifier` on PATH
-pipx install git+https://git.canutethegreat.com/CanuteTheGreat/webhook-sig-verifier.git@v1.3.0  # a pinned release
+pipx install webhook-sig-verifier                                                              # from PyPI; puts `webhook-sig-verifier` on PATH
+pipx install git+https://git.canutethegreat.com/CanuteTheGreat/webhook-sig-verifier.git        # or straight from the source: the latest release branch
+pipx install git+https://git.canutethegreat.com/CanuteTheGreat/webhook-sig-verifier.git@v1.4.0  # a pinned release
 brew install canutethegreat/errant-tools/webhook-sig-verifier   # after: brew tap canutethegreat/errant-tools https://git.canutethegreat.com/CanuteTheGreat/homebrew-errant-tools
 scoop install errant-tools/webhook-sig-verifier                 # after: scoop bucket add errant-tools https://git.canutethegreat.com/CanuteTheGreat/scoop-errant-tools
 ```
@@ -38,7 +39,6 @@ Or download the single file (stdlib-only Python 3.7+) and run it directly:
 `curl -fsSLO https://errant.solutions/downloads/webhook-sig-verifier.py && python3 webhook-sig-verifier.py --help`.
 Every [release](https://git.canutethegreat.com/CanuteTheGreat/webhook-sig-verifier/releases) has a changelog, the wheel, the sdist and a `SHA256SUMS` file.
 The checksums are signed (`SHA256SUMS.asc`). Verify: `gpg --verify SHA256SUMS.asc SHA256SUMS` (key: https://errant.solutions/signing-key.asc, fingerprint `5439 3549 39B9 C055 2A68  E9BB E323 A6A3 AC0A 6506`, also in `keys/release-signing.asc`).
-Not on PyPI yet, so plain `pipx install webhook-sig-verifier` doesn't work until it's published there.
 
 ## Usage
 
