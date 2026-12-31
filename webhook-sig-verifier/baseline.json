@@ -1,7 +1,7 @@
 {
  "id": "webhook-sig-verifier",
  "last_full": "2026-12-27",
- "sha": "ee4033d270780a4b3b572994eae54a3fb258b036",
+ "sha": "e9608b4cdc1074ab51e82ddb2cc62584c28624fc",
  "survivors": [
   "webhook_sig_verifier.x__main__mutmut_101",
   "webhook_sig_verifier.x__main__mutmut_106",
@@ -23,6 +23,8 @@
   "webhook_sig_verifier.x__v0_scheme__mutmut_14",
   "webhook_sig_verifier.x__v0_scheme__mutmut_27",
   "webhook_sig_verifier.x_ed25519_verify__mutmut_23",
+  "webhook_sig_verifier.x_errant_positive_seconds__mutmut_14",
+  "webhook_sig_verifier.x_errant_severity_reaches__mutmut_14",
   "webhook_sig_verifier.x_read_payload__mutmut_10",
   "webhook_sig_verifier.x_verify_generic__mutmut_1",
   "webhook_sig_verifier.x_verify_generic__mutmut_12",
@@ -41,6 +43,17 @@
   "webhook_sig_verifier.x_verify_stripe__mutmut_45",
   "webhook_sig_verifier.x_verify_twilio__mutmut_51",
   "webhook_sig_verifier.x_verify_twilio__mutmut_70",
-  "webhook_sig_verifier.x_verify_twilio__mutmut_73"
+  "webhook_sig_verifier.x_verify_twilio__mutmut_73",
+  "webhook_sig_verifier.x\u01c1ErrantFormatter\u01c1_fill_text__mutmut_37",
+  "webhook_sig_verifier.x\u01c1ErrantFormatter\u01c1_fill_text__mutmut_38",
+  "webhook_sig_verifier.x\u01c1ErrantParser\u01c1_ec_check_flags__mutmut_23",
+  "webhook_sig_verifier.x\u01c1ErrantParser\u01c1_ec_check_flags__mutmut_26",
+  "webhook_sig_verifier.x\u01c1ErrantParser\u01c1_ec_check_flags__mutmut_48",
+  "webhook_sig_verifier.x\u01c1ErrantParser\u01c1error__mutmut_175",
+  "webhook_sig_verifier.x\u01c1ErrantParser\u01c1error__mutmut_177",
+  "webhook_sig_verifier.x\u01c1ErrantParser\u01c1error__mutmut_189",
+  "webhook_sig_verifier.x\u01c1ErrantParser\u01c1error__mutmut_191",
+  "webhook_sig_verifier.x\u01c1ErrantParser\u01c1error__mutmut_29",
+  "webhook_sig_verifier.x\u01c1ErrantParser\u01c1error__mutmut_31"
  ]
 }
